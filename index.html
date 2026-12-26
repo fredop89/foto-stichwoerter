@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f4f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121614" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stichwörter">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Foto-Stichwörter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript>Diese App braucht JavaScript.</noscript>
+<main>
+  <section id="s-foto" aria-labelledby="t-foto">
+    <h1 id="t-foto">Foto-Stichwörter</h1>
+    <div id="installhinweis" class="hinweis" hidden>
+      <p><strong>Erst zum Home-Bildschirm hinzufügen, dann fotografieren.</strong> Safari und die App auf dem Home-Bildschirm haben getrennte Speicher. Fotos, die du hier in Safari machst, ziehen nicht mit um.</p>
+      <p>Tippe auf „Teilen“, dann auf „Zu Home-Bildschirm hinzufügen“. Lass „Als Web-App öffnen“ eingeschaltet.</p>
+    </div>
+    <button id="kamera" class="gross"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M17 9l-3 5H8a4 4 0 0 0-4 4v18a4 4 0 0 0 4 4h32a4 4 0 0 0 4-4V18a4 4 0 0 0-4-4h-6l-3-5z"/><circle cx="24" cy="26" r="8"/></svg>Foto machen</button>
+    <input id="kamera-datei" type="file" accept="image/jpeg" capture="environment" hidden>
+    <label class="schalter"><span><strong>Standort eintragen</strong><small id="standort-info">Der aktuelle Standort kommt ins neue Foto.</small></span><input id="standort-an" type="checkbox" role="switch" checked></label>
+    <div id="ungesichert" class="hinweis" hidden><p></p><button class="zweit">Jetzt in Fotos sichern</button></div>
+    <h2 id="t-zuletzt" hidden>Zuletzt</h2>
+    <div id="zuletzt" class="raster"></div>
+  </section>
+
+  <section id="s-suche" aria-labelledby="t-suche" hidden>
+    <h1 id="t-suche">Suchen</h1>
+    <input id="suchfeld" type="search" placeholder="Zum Beispiel: Hund Garten" aria-label="Stichwörter suchen" autocomplete="off" autocapitalize="none" enterkeyhint="search">
+    <div class="filter">
+      <button id="f-ohne" class="pille" aria-pressed="false">Ohne Stichwort</button>
+      <button id="f-offen" class="pille" aria-pressed="false">Noch nicht weitergegeben</button>
+    </div>
+    <p id="treffer" role="status"></p>
+    <div id="raster" class="raster"></div>
+  </section>
+
+  <section id="s-ordner" aria-labelledby="t-ordner" hidden>
+    <h1 id="t-ordner">Viele Fotos auf einmal</h1>
+    <div id="ergebnis" role="status" hidden></div>
+    <div id="ausgabe" hidden></div>
+    <div id="stapel-wahl">
+      <p id="ordner-info"></p>
+      <button id="ordner-direkt" class="haupt" hidden>Ordner wählen</button>
+      <button id="ordner-kopie" class="haupt" hidden>Ordner wählen</button>
+      <button id="fotos-wahl" class="zweit">Einzelne Fotos auswählen</button>
+      <button id="foto-direkt" class="zweit" hidden>Ein Foto direkt bearbeiten</button>
+      <input id="ordner-datei" type="file" webkitdirectory multiple hidden>
+      <input id="fotos-datei" type="file" accept="image/jpeg" multiple hidden>
+      <p class="klein">Tipp für iPhone und iPad: Tippe in der Fotoauswahl auf „Optionen“ und lass „Standort“ eingeschaltet, sonst fehlt der vorhandene Standort in den Kopien.</p>
+    </div>
+    <form id="stapel" hidden>
+      <p id="stapel-info" class="hinweis" role="status"></p>
+      <label class="haken" id="unter-zeile"><input id="unterordner" type="checkbox" checked>Unterordner mitnehmen</label>
+      <h2>Stichwörter hinzufügen</h2>
+      <p class="klein">Vorhandene Stichwörter bleiben erhalten. Zum Suchen oder Entfernen lass das Feld leer und übernimm die Fotos unten in diese App.</p>
+      <div id="stapel-tags"></div>
+      <h2>Standort</h2>
+      <fieldset>
+        <legend class="unsichtbar">Standort</legend>
+        <label class="haken"><input type="radio" name="ort" value="nein" checked>Nicht ändern</label>
+        <label class="haken"><input type="radio" name="ort" value="aktuell">Aktueller Standort</label>
+        <label class="haken"><input type="radio" name="ort" value="eingabe">Koordinaten eingeben</label>
+      </fieldset>
+      <div id="koord-zeile" hidden>
+        <input id="koordinaten" type="text" placeholder="50.96, 6.12" aria-label="Koordinaten: Breite, Länge" autocomplete="off">
+        <p class="klein">So, wie Google Maps sie anzeigt: erst Breite, dann Länge.</p>
+      </div>
+      <label class="haken" id="ueber-zeile" hidden><input id="ueberschreiben" type="checkbox">Vorhandenen Standort überschreiben</label>
+      <h2>Bibliothek</h2>
+      <label class="haken"><input id="in-bibliothek" type="checkbox"><span>Auch in diese App übernehmen<small>Dann findest du die Fotos hier über die Suche. Braucht Speicherplatz.</small></span></label>
+      <button class="haupt" type="submit">Weiter</button>
+      <button id="stapel-zurueck" class="zweit" type="button">Abbrechen</button>
+    </form>
+    <div id="lauf" hidden>
+      <h2 id="lauf-titel">Fotos werden bearbeitet …</h2>
+      <progress id="lauf-balken" max="1" value="0" aria-labelledby="lauf-titel"></progress>
+      <p id="lauf-text"></p>
+      <button id="lauf-stopp" class="zweit">Abbrechen</button>
+    </div>
+  </section>
+
+  <section id="s-mehr" aria-labelledby="t-mehr" hidden>
+    <h1 id="t-mehr">Mehr</h1>
+    <h2>Speicher</h2>
+    <p id="speicher"></p>
+    <progress id="speicher-balken" max="1" value="0" aria-label="Belegter Speicher"></progress>
+    <p class="hinweis warn"><strong>Wichtig:</strong> Die Bibliothek liegt nur in dieser App. Löschst du die App oder die Website-Daten, sind alle Fotos darin weg. Sichere sie deshalb in „Fotos“ oder als ZIP.</p>
+    <h2>Alles exportieren</h2>
+    <p id="export-info"></p>
+    <button id="export" class="haupt">Alle Fotos exportieren</button>
+    <h2>Gut zu wissen</h2>
+    <details><summary>Findet die App „Fotos“ meine Stichwörter?</summary><p>Die Stichwörter stehen in der Bilddatei, aber Apple beschreibt für „Fotos“ auf dem iPhone keine Suche danach. Auf dem iPhone suchst du deshalb hier in der App. „Fotos“ auf dem Mac kennt Schlagwörter; laut Nutzerberichten übernimmt es sie beim Import aus der Datei.</p></details>
+    <details><summary>Bessere Bildqualität</summary><p>Startet eine Web-App die Kamera, liefert iOS ein neu komprimiertes JPEG ohne Aufnahmedaten. Willst du die volle Qualität, nimm die normale Kamera-App (Einstellungen › Kamera › Formate › „Maximale Kompatibilität“). Hol die Fotos danach unter „Ordner“ mit „Einzelne Fotos auswählen“ herein.</p></details>
+    <details><summary>Was passiert mit meinen Daten?</summary><p>Alles bleibt auf deinem Gerät. Die App hat kein Konto, keine Werbung und schickt nichts ins Netz. Mit einem Foto, das du weitergibst, gibst du auch seine Stichwörter und seinen Standort weiter.</p></details>
+    <p class="klein" id="version"></p>
+  </section>
+</main>
+
+<nav aria-label="Bereiche">
+  <button data-ziel="foto" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5L7.5 7.5H5a2 2 0 0 0-2 2V17a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9.5a2 2 0 0 0-2-2h-2.5L15 5z"/><circle cx="12" cy="13" r="3.5"/></svg>Foto</button>
+  <button data-ziel="suche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg>Suchen</button>
+  <button data-ziel="ordner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Ordner</button>
+  <button data-ziel="mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Mehr</button>
+</nav>
+
+<dialog id="d-editor" aria-labelledby="e-titel">
+  <h2 id="e-titel">Stichwörter</h2>
+  <div class="rolle">
+    <img id="e-bild" alt="">
+    <div id="e-tags"></div>
+    <p id="e-ort" class="ort" role="status"></p>
+  </div>
+  <div class="knoepfe">
+    <button id="e-speichern" class="haupt">Speichern</button>
+    <button id="e-weiter" class="zweit">Speichern &amp; nächstes Foto</button>
+    <button id="e-abbruch" class="text">Abbrechen</button>
+  </div>
+</dialog>
+
+<dialog id="d-detail" aria-label="Foto">
+  <div class="rolle" id="detail"></div>
+  <div class="knoepfe" id="detail-knoepfe"></div>
+</dialog>
+
+<dialog id="d-export" aria-labelledby="x-titel">
+  <h2 id="x-titel">Fotos sichern</h2>
+  <div id="x-inhalt" class="rolle"></div>
+  <div class="knoepfe"><button id="x-zu" class="text">Schließen</button></div>
+</dialog>
+
+<dialog id="d-frage" role="alertdialog" aria-labelledby="q-titel" aria-describedby="q-text">
+  <h2 id="q-titel"></h2>
+  <p id="q-text"></p>
+  <div class="knoepfe"><button id="q-ja" class="haupt"></button><button id="q-nein" class="zweit"></button></div>
+</dialog>
+
+<div id="meldung" role="status" popover="manual"></div>
+<div id="neu" class="hinweis" hidden><p>Eine neue Version ist bereit.</p><button class="zweit">Neu laden</button></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
